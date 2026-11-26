@@ -24,29 +24,29 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/80 backdrop-blur-md transition-colors">
+    <header className="sticky top-0 z-50 w-full border-b border-border/60 apple-glass transition-colors">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-14 sm:h-16">
-          {/* Logo Brand : Clean & Tactile */}
+          {/* Logo Brand : Clean Apple Squircle */}
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-lg bg-foreground text-background font-black flex items-center justify-center text-sm tracking-tighter shadow-sm transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
+            <div className="w-8 h-8 rounded-[10px] bg-foreground text-background font-black flex items-center justify-center text-sm tracking-tighter shadow-sm transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
               V
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-base tracking-tight text-foreground">
-                  LE VOTOMÈTRE
+                <span className="font-bold text-sm sm:text-base tracking-tight text-foreground">
+                  Le Votomètre
                 </span>
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block dot-pulse" />
               </div>
-              <span className="text-[10px] text-muted-foreground hidden sm:inline -mt-1 font-medium tracking-wide">
-                L'observatoire citoyen des sondages
+              <span className="text-[10px] text-muted-foreground hidden sm:inline -mt-0.5 font-medium">
+                Observatoire des sondages
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation Links with Sliding Pill */}
-          <nav className="hidden md:flex items-center gap-1 text-sm font-medium relative p-1 bg-muted/50 rounded-xl border border-border/50">
+          {/* Desktop Navigation Links with Apple Segmented Pill */}
+          <nav className="hidden md:flex items-center gap-0.5 text-sm font-medium relative p-1 bg-secondary/80 rounded-full border border-border/60">
             {NAV_ITEMS.map((item) => {
               const isActive =
                 item.href === "/"
@@ -58,7 +58,7 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors z-10",
+                    "relative px-3 py-1.5 rounded-full text-xs font-semibold transition-colors z-10",
                     isActive
                       ? "text-foreground"
                       : "text-muted-foreground hover:text-foreground"
@@ -67,8 +67,8 @@ export function Navbar() {
                   {isActive && (
                     <motion.div
                       layoutId="navbar-active-pill"
-                      className="absolute inset-0 bg-card rounded-lg shadow-sm border border-border -z-10"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 bg-card rounded-full shadow-sm border border-black/5 dark:border-white/10 -z-10"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
                     />
                   )}
                   {item.label}

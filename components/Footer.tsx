@@ -4,13 +4,13 @@ export function Footer() {
   return (
     <footer className="w-full border-t border-border bg-background text-muted-foreground py-10 mt-16 text-xs">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col md:flex-row items-baseline justify-between gap-6 pb-6 border-b border-border">
-          <div className="space-y-1 max-w-sm">
+        <div className="flex flex-col md:flex-row items-baseline justify-between gap-6 pb-6 border-b border-border/70">
+          <div className="space-y-1.5 max-w-sm">
             <span className="font-bold text-foreground text-sm tracking-tight block">
-              LE VOTOMÈTRE
+              Le Votomètre
             </span>
             <p className="leading-relaxed">
-              Observatoire indépendant de mesure statistique des sondages électoraux face aux urnes en France (2002–2024 & prospective 2027).
+              Observatoire indépendant de mesure statistique des sondages électoraux face aux urnes en France (2002–2026 &amp; prospective 2027).
             </p>
           </div>
 

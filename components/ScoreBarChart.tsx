@@ -48,8 +48,8 @@ export function ScoreBarChart({
           </p>
         </div>
 
-        {/* Filter Switcher with Animated Pill */}
-        <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-xl text-xs self-start sm:self-auto border border-border/50">
+        {/* Filter Switcher with Animated Apple Pill */}
+        <div className="flex items-center gap-1 bg-secondary/80 p-1 rounded-full text-xs self-start sm:self-auto border border-border/60">
           {[
             { id: "ALL", label: "Tous les candidats" },
             { id: "SURPRISE", label: "Surprises uniquement (> 1,5 pt)" },
@@ -57,13 +57,13 @@ export function ScoreBarChart({
             <button
               key={mode.id}
               onClick={() => setFilterMode(mode.id as any)}
-              className="relative px-3 py-1.5 rounded-lg font-semibold transition-colors text-xs z-10 text-muted-foreground hover:text-foreground"
+              className="relative px-3.5 py-1.5 rounded-full font-semibold transition-colors text-xs z-10 text-muted-foreground hover:text-foreground"
             >
               {filterMode === mode.id && (
                 <motion.div
                   layoutId="barChartFilter"
-                  className="absolute inset-0 bg-card rounded-lg shadow-sm border border-border -z-10"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  className="absolute inset-0 bg-card rounded-full shadow-sm border border-black/5 dark:border-white/10 -z-10"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
                 />
               )}
               <span className={filterMode === mode.id ? "text-foreground font-bold" : ""}>
@@ -141,7 +141,7 @@ export function ScoreBarChart({
                 </div>
 
                 {/* Score comparisons details */}
-                <div className="text-xs text-muted-foreground flex items-center justify-between mb-2 font-mono">
+                <div className="text-xs text-muted-foreground flex items-center justify-between mb-2 font-mono tabular-nums">
                   <span>
                     Sondé à <strong className="text-foreground">{formaterPct(p.scoreSonde)}</strong>
                   </span>
@@ -151,10 +151,10 @@ export function ScoreBarChart({
                 </div>
 
                 {/* Diverging Bar Track */}
-                <div className="relative h-6 bg-muted/70 rounded-lg overflow-hidden flex items-center p-0.5 shadow-inner">
+                <div className="relative h-6 bg-muted/70 rounded-full overflow-hidden flex items-center p-0.5 shadow-inner">
                   {/* Margin of Error Zone: Central ±1.5 pt strip */}
                   <div
-                    className="absolute top-0 bottom-0 bg-slate-300/40 dark:bg-slate-700/40 z-0 border-x border-slate-300/60 dark:border-slate-600/60"
+                    className="absolute top-0 bottom-0 bg-foreground/[0.04] z-0 border-x border-foreground/[0.07]"
                     style={{
                       left: `${50 - (1.5 / maxDelta) * 50}%`,
                       width: `${(3 / maxDelta) * 50}%`,
@@ -162,8 +162,8 @@ export function ScoreBarChart({
                     title="Zone de marge d'erreur normale (±1,5 pt)"
                   />
 
-                  {/* Central Zero Axis Line with Glow */}
-                  <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-slate-400 dark:bg-slate-500 z-20 shadow-[0_0_4px_rgba(100,116,139,0.5)]" />
+                  {/* Central Zero Axis Line */}
+                  <div className="absolute top-0 bottom-0 left-1/2 w-px bg-foreground/25 z-20" />
 
                   {/* Left Bar (Less than projected) */}
                   <div className="w-1/2 h-full flex justify-end items-center pr-0.5 relative z-10">
@@ -171,8 +171,8 @@ export function ScoreBarChart({
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${barWidth}%` }}
-                        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                        className="h-4 rounded-l-md bg-gradient-to-l from-amber-500 to-amber-600 shadow-sm relative overflow-hidden"
+                        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                        className="h-4 rounded-l-full bg-gradient-to-l from-amber-500 to-amber-600 shadow-sm relative overflow-hidden"
                       >
                         <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent" />
                       </motion.div>
@@ -185,8 +185,8 @@ export function ScoreBarChart({
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${barWidth}%` }}
-                        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                        className="h-4 rounded-r-md bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-sm relative overflow-hidden"
+                        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                        className="h-4 rounded-r-full bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-sm relative overflow-hidden"
                       >
                         <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent" />
                       </motion.div>

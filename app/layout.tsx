@@ -43,7 +43,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr" suppressHydrationWarning>
-      <body className={`${inter.className} min-h-screen flex flex-col bg-background text-foreground antialiased selection:bg-slate-200 dark:selection:bg-slate-800`}>
+      <body className={`${inter.className} min-h-screen flex flex-col bg-background text-foreground antialiased tracking-[-0.01em] selection:bg-primary/15 selection:text-primary`}>
         <ThemeProvider>
           <Navbar />
           <main className="flex-1 w-full">{children}</main>

@@ -2,151 +2,275 @@
 
 import Link from "next/link";
 import { ScoreBarChart } from "@/components/ScoreBarChart";
-import { ArrowRight, AlertCircle, CheckCircle2, Zap, Vote, Landmark, Globe, Award, Sparkles, Building2, Users } from "lucide-react";
+import { PoliticalBiasAnalyzer } from "@/components/PoliticalBiasAnalyzer";
+import {
+  ArrowRight,
+  TrendingDown,
+  TrendingUp,
+  History,
+  Vote,
+  Landmark,
+  Globe,
+  Award,
+  Sparkles,
+  Building2,
+  Users,
+} from "lucide-react";
 import { motion } from "framer-motion";
 import { StatPoint } from "@/lib/stats";
 
-interface HomeClientProps {
-  pointsToDisplay: StatPoint[];
+interface MacroSummary {
+  totalElections: number;
+  totalInstituts: number;
+  totalVagues: number;
+  totalMesures: number;
+  maeGlobal: number;
+  biaisGlobal: number;
+  tauxDansMarge: number;
+  totalConfrontations: number;
 }
 
-export function HomeClient({ pointsToDisplay }: HomeClientProps) {
+interface HomeClientProps {
+  pointsToDisplay: StatPoint[];
+  allPoints: StatPoint[];
+  macro: MacroSummary;
+}
+
+export function HomeClient({
+  pointsToDisplay,
+  allPoints,
+  macro,
+}: HomeClientProps) {
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-14">
-      {/* Editorial Hero Header with Fade-up */}
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-20">
+      {/* Apple-Grade Clean Editorial Hero */}
+      <motion.section
+        initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="space-y-4 max-w-3xl"
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-8"
       >
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/80 border border-border text-xs font-semibold text-foreground/80 shadow-sm">
-          <Sparkles className="w-3.5 h-3.5 text-primary" />
-          <span>Données officielles vérifiées (2002–2024 & prospectif 2027)</span>
+        <div className="space-y-5 max-w-3xl">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary/90 border border-border/80 text-xs font-semibold text-foreground/85 shadow-sm">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 dot-pulse" />
+            <Sparkles className="w-3.5 h-3.5 text-primary" />
+            <span>2002–2026 &amp; Prospectif 2027 · Données officielles certifiées</span>
+          </div>
+
+          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-[-0.035em] text-foreground leading-[1.07]">
+            Les sondages voient-ils juste le jour du vote ?
+          </h1>
+
+          <p className="text-base sm:text-xl text-muted-foreground leading-relaxed font-normal max-w-2xl">
+            Depuis vingt ans, Le Votomètre confronte chaque dernière intention de vote publiée aux résultats proclamés dans les urnes — pour mesurer objectivement qui est sous-estimé et qui est sur-estimé.
+          </p>
+
+          {/* Apple-style Primary & Secondary Pill CTAs */}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href="#biais-politiques"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold shadow-sm hover:opacity-95 active:scale-[0.98] transition-all"
+            >
+              <span>Voir les biais par camp</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+            <Link
+              href="/presidentielles"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-secondary text-foreground border border-border/80 text-sm font-semibold hover:bg-secondary/70 active:scale-[0.98] transition-all"
+            >
+              <span>Sondages 2027</span>
+            </Link>
+          </div>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-foreground leading-[1.15]">
-          Depuis 20 ans, les sondages voient-ils juste le jour du vote ?
-        </h1>
+        {/* Minimalist 4-Metric Glass Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="editorial-card p-5 space-y-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+              Confrontations auditées
+            </span>
+            <span className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-foreground block">
+              {macro.totalConfrontations}
+            </span>
+            <span className="text-xs text-muted-foreground block">
+              Comparaisons sondage vs urne
+            </span>
+          </div>
 
-        <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-          Le Votomètre est un observatoire citoyen indépendant. Nous confrontons scientifiquement les dernières intentions de vote publiées par les instituts aux résultats réels proclamés dans les urnes.
-        </p>
-      </motion.div>
+          <div className="editorial-card p-5 space-y-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+              Marge d'erreur moyenne
+            </span>
+            <span className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-foreground block">
+              ± {macro.maeGlobal.toFixed(1).replace(".", ",")} pt
+            </span>
+            <span className="text-xs text-muted-foreground block">
+              Écart absolu moyen constaté
+            </span>
+          </div>
 
-      {/* Les 3 Cartes Synthétiques Grand Format with Staggered Entrance */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Carte 1 : Plus grand écart */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.1 }}
-          whileHover={{ y: -4 }}
-          className="editorial-card p-6 flex flex-col justify-between space-y-4 border-l-4 border-l-amber-500 relative overflow-hidden group shadow-sm hover:shadow-md transition-all duration-300"
-        >
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-              <AlertCircle className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />
-              <span>Le plus grand écart</span>
+          <div className="editorial-card p-5 space-y-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+              Dans la marge (± 1,5 pt)
+            </span>
+            <span className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 block">
+              {macro.tauxDansMarge} %
+            </span>
+            <span className="text-xs text-muted-foreground block">
+              Des prévisions réussies
+            </span>
+          </div>
+
+          <div className="editorial-card p-5 space-y-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+              Vagues &amp; Instituts
+            </span>
+            <span className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-foreground block">
+              {macro.totalVagues} <span className="text-base font-semibold text-muted-foreground">/ {macro.totalInstituts}</span>
+            </span>
+            <span className="text-xs text-muted-foreground block">
+              Incluant 31 vagues 2027
+            </span>
+          </div>
+        </div>
+      </motion.section>
+
+      {/* Pièce maîtresse : Audit empirique des biais gauche vs extrême droite */}
+      <PoliticalBiasAnalyzer allPoints={allPoints} />
+
+      {/* 3 Apple Bento Highlight Cards (no heavy border-l-4, soft tinted capsules) */}
+      <section className="space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            Trois enseignements clés des urnes
+          </h2>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Ce que montrent les chiffres officiels quand on confronte la période récente à l'historique 2002–2014
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {/* Card 1 */}
+          <motion.div
+            whileHover={{ y: -3 }}
+            className="editorial-card p-6 flex flex-col justify-between space-y-5"
+          >
+            <div className="space-y-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <TrendingDown className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 block">
+                Sur-estimation · 2017–2026
+              </span>
+              <h3 className="text-lg font-bold text-foreground tracking-tight">
+                L'extrême droite souvent plus haute en sondage que dans l'urne
+              </h3>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Sur 20 mesures depuis 2017 (hors législatives), le bloc RN / Reconquête affiche un écart moyen de <strong>-1,51 pt</strong> (12 sur-estimations &gt; 1 pt, 0 sous-estimation). Aux législatives 2024, les projections le plaçaient au-delà de 200 sièges pour 142 élus.
+              </p>
             </div>
-            <h2 className="text-xl font-extrabold text-foreground tracking-tight">
-              2002 : Le séisme Le Pen
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Jean-Marie Le Pen est sondé à 13% la veille du vote. Il obtient 16,9% dans l'urne (+3,9 points au-delà des sondages) et élimine Lionel Jospin au 1er tour.
-            </p>
-          </div>
-          <div className="pt-3 border-t border-border flex items-center justify-between text-xs font-medium">
-            <span className="text-muted-foreground">Présidentielle 2002</span>
-            <span className="text-amber-600 dark:text-amber-400 font-bold font-mono">+3,9 points d'écart</span>
-          </div>
-        </motion.div>
-
-        {/* Carte 2 : Élection la plus fidèle */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.15 }}
-          whileHover={{ y: -4 }}
-          className="editorial-card p-6 flex flex-col justify-between space-y-4 border-l-4 border-l-emerald-500 relative overflow-hidden group shadow-sm hover:shadow-md transition-all duration-300"
-        >
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              <CheckCircle2 className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />
-              <span>L'élection la plus fidèle</span>
+            <div className="pt-3 border-t border-border/70 flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">Présidentielles, Euro &amp; Muni</span>
+              <span className="font-mono font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                -1,51 pt moyen
+              </span>
             </div>
-            <h2 className="text-xl font-extrabold text-foreground tracking-tight">
-              2017 : Quasi sans faute
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Pour le duel Macron / Le Pen, les instituts estiment le score final à moins de 1,3 point d'écart en moyenne. Tous les sondeurs prédisent fidèlement l'ordre d'arrivée.
-            </p>
-          </div>
-          <div className="pt-3 border-t border-border flex items-center justify-between text-xs font-medium">
-            <span className="text-muted-foreground">Présidentielle 2017</span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold font-mono">Marge : ±1,2 pt</span>
-          </div>
-        </motion.div>
+          </motion.div>
 
-        {/* Carte 3 : Séisme le plus inattendu */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.2 }}
-          whileHover={{ y: -4 }}
-          className="editorial-card p-6 flex flex-col justify-between space-y-4 border-l-4 border-l-indigo-500 relative overflow-hidden group shadow-sm hover:shadow-md transition-all duration-300"
-        >
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              <Zap className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />
-              <span>Le séisme inattendu</span>
+          {/* Card 2 */}
+          <motion.div
+            whileHover={{ y: -3 }}
+            className="editorial-card p-6 flex flex-col justify-between space-y-5"
+          >
+            <div className="space-y-3">
+              <div className="w-10 h-10 rounded-2xl bg-rose-500/12 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <TrendingUp className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 block">
+                Sous-estimation · 2017–2026
+              </span>
+              <h3 className="text-lg font-bold text-foreground tracking-tight">
+                La gauche &amp; les écologistes régulièrement plus hauts le jour J
+              </h3>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Depuis 2017, le bloc gauche &amp; écologiste surperforme dans les urnes de <strong>+0,81 pt</strong> en moyenne (13 sous-estimations &gt; 1 pt) : Jadot (+4,5 pts en 2019), Mélenchon (+4,5 pts en 2022 T1), NFP premier en sièges en 2024, et 8 listes sur 8 en 2026 (+2,1 pts).
+              </p>
             </div>
-            <h2 className="text-xl font-extrabold text-foreground tracking-tight">
-              2024 : La dissolution surprise
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Annoncé à plus de 200 sièges, le RN termine à 142 députés. Les désistements républicains massifs propulsent le Nouveau Front Populaire en tête (193 sièges).
-            </p>
-          </div>
-          <div className="pt-3 border-t border-border flex items-center justify-between text-xs font-medium">
-            <span className="text-muted-foreground">Législatives 2024</span>
-            <span className="text-indigo-600 dark:text-indigo-400 font-bold font-mono">Inversion des 3 blocs</span>
-          </div>
-        </motion.div>
-      </div>
+            <div className="pt-3 border-t border-border/70 flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">41 mesures vérifiées</span>
+              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                +0,81 pt moyen
+              </span>
+            </div>
+          </motion.div>
+
+          {/* Card 3 */}
+          <motion.div
+            whileHover={{ y: -3 }}
+            className="editorial-card p-6 flex flex-col justify-between space-y-5"
+          >
+            <div className="space-y-3">
+              <div className="w-10 h-10 rounded-2xl bg-primary/12 text-primary flex items-center justify-center">
+                <History className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
+                Contexte · 2002–2014
+              </span>
+              <h3 className="text-lg font-bold text-foreground tracking-tight">
+                L'inverse existait avant les panels en ligne
+              </h3>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Entre 2002 et 2014, le « vote caché » jouait parfois dans l'autre sens au 1er tour (Jean-Marie Le Pen +2,9 pts en 2002, Marine Le Pen +1,9 pt en 2012). Les correctifs méthodologiques adoptés depuis ont inversé la tendance.
+              </p>
+            </div>
+            <div className="pt-3 border-t border-border/70 flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">Période 2002–2014</span>
+              <span className="font-mono font-bold text-foreground tabular-nums">
+                -0,03 pt moyen (ED)
+              </span>
+            </div>
+          </motion.div>
+        </div>
+      </section>
 
       {/* Section : Le Baromètre d'Écart Récent */}
       <section className="space-y-4">
         <ScoreBarChart
           points={pointsToDisplay}
-          title="Le Baromètre d'Écart Récent (Dernier scrutin 2024)"
-          subtitle="Confrontation entre les projections de veille et les résultats sortis des urnes lors du dernier vote national"
+          title="Le Baromètre d'Écart Récent (Législatives 2024 · T2 en sièges)"
+          subtitle="Confrontation entre les projections de veille (part d'Assemblée) et les sièges obtenus au second tour"
           limit={8}
         />
       </section>
 
-      {/* Explorer les scrutins : 4 Liens directs élégants */}
-      <div className="space-y-3">
-        <h3 className="text-base font-bold text-foreground">
-          Explorer l'Observatoire
-        </h3>
+      {/* Explorer l'Observatoire : Apple Bento 6 Tuiles */}
+      <section className="space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            Explorer l'Observatoire
+          </h2>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Chaque type de scrutin, le classement des instituts et la sociologie du vote en accès direct
+          </p>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <Link
             href="/presidentielles"
-            className="editorial-card p-5 hover:bg-secondary/40 transition-all flex flex-col justify-between group active:scale-[0.98]"
+            className="editorial-card p-6 hover:bg-secondary/35 transition-all flex flex-col justify-between group active:scale-[0.985]"
           >
-            <div className="space-y-1.5">
-              <div className="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center mb-2">
-                <Vote className="w-4 h-4" />
+            <div className="space-y-2">
+              <div className="w-10 h-10 rounded-2xl bg-red-500/12 text-red-600 dark:text-red-400 flex items-center justify-center mb-3">
+                <Vote className="w-5 h-5" />
               </div>
-              <span className="font-bold text-foreground block text-sm group-hover:text-primary transition-colors">
+              <span className="font-bold text-foreground block text-base group-hover:text-primary transition-colors">
                 Présidentielles
               </span>
-              <span className="text-xs text-muted-foreground block">
-                2002 à 2022 &amp; Prospectif 2027
+              <span className="text-xs text-muted-foreground block leading-relaxed">
+                Historique 2002–2022 &amp; 31 vagues de sondages 2027
               </span>
             </div>
-            <div className="pt-4 flex items-center justify-between text-xs text-muted-foreground group-hover:text-foreground">
+            <div className="pt-5 flex items-center justify-between text-xs font-semibold text-muted-foreground group-hover:text-foreground">
               <span>Consulter</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
@@ -154,20 +278,20 @@ export function HomeClient({ pointsToDisplay }: HomeClientProps) {
 
           <Link
             href="/legislatives"
-            className="editorial-card p-5 hover:bg-secondary/40 transition-all flex flex-col justify-between group active:scale-[0.98]"
+            className="editorial-card p-6 hover:bg-secondary/35 transition-all flex flex-col justify-between group active:scale-[0.985]"
           >
-            <div className="space-y-1.5">
-              <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-2">
-                <Landmark className="w-4 h-4" />
+            <div className="space-y-2">
+              <div className="w-10 h-10 rounded-2xl bg-blue-500/12 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3">
+                <Landmark className="w-5 h-5" />
               </div>
-              <span className="font-bold text-foreground block text-sm group-hover:text-primary transition-colors">
+              <span className="font-bold text-foreground block text-base group-hover:text-primary transition-colors">
                 Législatives
               </span>
-              <span className="text-xs text-muted-foreground block">
-                Hémicycle &amp; seuil de 289 sièges
+              <span className="text-xs text-muted-foreground block leading-relaxed">
+                Hémicycle comparatif, blocs &amp; seuil de 289 sièges
               </span>
             </div>
-            <div className="pt-4 flex items-center justify-between text-xs text-muted-foreground group-hover:text-foreground">
+            <div className="pt-5 flex items-center justify-between text-xs font-semibold text-muted-foreground group-hover:text-foreground">
               <span>Consulter</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
@@ -175,20 +299,20 @@ export function HomeClient({ pointsToDisplay }: HomeClientProps) {
 
           <Link
             href="/europeennes"
-            className="editorial-card p-5 hover:bg-secondary/40 transition-all flex flex-col justify-between group active:scale-[0.98]"
+            className="editorial-card p-6 hover:bg-secondary/35 transition-all flex flex-col justify-between group active:scale-[0.985]"
           >
-            <div className="space-y-1.5">
-              <div className="w-8 h-8 rounded-lg bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-2">
-                <Globe className="w-4 h-4" />
+            <div className="space-y-2">
+              <div className="w-10 h-10 rounded-2xl bg-sky-500/12 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-3">
+                <Globe className="w-5 h-5" />
               </div>
-              <span className="font-bold text-foreground block text-sm group-hover:text-primary transition-colors">
+              <span className="font-bold text-foreground block text-base group-hover:text-primary transition-colors">
                 Européennes
               </span>
-              <span className="text-xs text-muted-foreground block">
-                2004 à 2024 &amp; seuil de 5%
+              <span className="text-xs text-muted-foreground block leading-relaxed">
+                2004 à 2024, scrutins proportionnels &amp; seuil de 5 %
               </span>
             </div>
-            <div className="pt-4 flex items-center justify-between text-xs text-muted-foreground group-hover:text-foreground">
+            <div className="pt-5 flex items-center justify-between text-xs font-semibold text-muted-foreground group-hover:text-foreground">
               <span>Consulter</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
@@ -196,20 +320,20 @@ export function HomeClient({ pointsToDisplay }: HomeClientProps) {
 
           <Link
             href="/municipales"
-            className="editorial-card p-5 hover:bg-secondary/40 transition-all flex flex-col justify-between group active:scale-[0.98]"
+            className="editorial-card p-6 hover:bg-secondary/35 transition-all flex flex-col justify-between group active:scale-[0.985]"
           >
-            <div className="space-y-1.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-2">
-                <Building2 className="w-4 h-4" />
+            <div className="space-y-2">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+                <Building2 className="w-5 h-5" />
               </div>
-              <span className="font-bold text-foreground block text-sm group-hover:text-primary transition-colors">
-                Municipales
+              <span className="font-bold text-foreground block text-base group-hover:text-primary transition-colors">
+                Municipales 2026
               </span>
-              <span className="text-xs text-muted-foreground block">
-                2026 : 42 métropoles &amp; enjeux
+              <span className="text-xs text-muted-foreground block leading-relaxed">
+                42 métropoles, bascules politiques &amp; enjeux locaux
               </span>
             </div>
-            <div className="pt-4 flex items-center justify-between text-xs text-muted-foreground group-hover:text-foreground">
+            <div className="pt-5 flex items-center justify-between text-xs font-semibold text-muted-foreground group-hover:text-foreground">
               <span>Consulter</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
@@ -217,20 +341,20 @@ export function HomeClient({ pointsToDisplay }: HomeClientProps) {
 
           <Link
             href="/abstention"
-            className="editorial-card p-5 hover:bg-secondary/40 transition-all flex flex-col justify-between group active:scale-[0.98]"
+            className="editorial-card p-6 hover:bg-secondary/35 transition-all flex flex-col justify-between group active:scale-[0.985]"
           >
-            <div className="space-y-1.5">
-              <div className="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-2">
-                <Users className="w-4 h-4" />
+            <div className="space-y-2">
+              <div className="w-10 h-10 rounded-2xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3">
+                <Users className="w-5 h-5" />
               </div>
-              <span className="font-bold text-foreground block text-sm group-hover:text-primary transition-colors">
+              <span className="font-bold text-foreground block text-base group-hover:text-primary transition-colors">
                 Sociologie &amp; Abstention
               </span>
-              <span className="text-xs text-muted-foreground block">
-                Vote intermittent &amp; mal-inscrits
+              <span className="text-xs text-muted-foreground block leading-relaxed">
+                Simulateur, vote intermittent &amp; 7,7 M de mal-inscrits
               </span>
             </div>
-            <div className="pt-4 flex items-center justify-between text-xs text-muted-foreground group-hover:text-foreground">
+            <div className="pt-5 flex items-center justify-between text-xs font-semibold text-muted-foreground group-hover:text-foreground">
               <span>Consulter</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
@@ -238,26 +362,26 @@ export function HomeClient({ pointsToDisplay }: HomeClientProps) {
 
           <Link
             href="/instituts"
-            className="editorial-card p-5 hover:bg-secondary/40 transition-all flex flex-col justify-between group active:scale-[0.98]"
+            className="editorial-card p-6 hover:bg-secondary/35 transition-all flex flex-col justify-between group active:scale-[0.985]"
           >
-            <div className="space-y-1.5">
-              <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-2">
-                <Award className="w-4 h-4" />
+            <div className="space-y-2">
+              <div className="w-10 h-10 rounded-2xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
+                <Award className="w-5 h-5" />
               </div>
-              <span className="font-bold text-foreground block text-sm group-hover:text-primary transition-colors">
-                Podium Instituts
+              <span className="font-bold text-foreground block text-base group-hover:text-primary transition-colors">
+                Podium des Instituts
               </span>
-              <span className="text-xs text-muted-foreground block">
-                Qui est le plus précis sur 20 ans ?
+              <span className="text-xs text-muted-foreground block leading-relaxed">
+                Qui est le plus fidèle sur 20 ans d'élections ?
               </span>
             </div>
-            <div className="pt-4 flex items-center justify-between text-xs text-muted-foreground group-hover:text-foreground">
+            <div className="pt-5 flex items-center justify-between text-xs font-semibold text-muted-foreground group-hover:text-foreground">
               <span>Consulter</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
