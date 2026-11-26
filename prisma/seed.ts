@@ -7,43 +7,187 @@ const prisma = new PrismaClient();
 
 // Helper to normalize political family and colors
 function getPolitiqueMetadata(nom: string, parti: string, familleInput?: string): { famille: string; couleurHex: string } {
-  const p = (parti || "").toUpperCase();
-  const n = (nom || "").toUpperCase();
-  const f = (familleInput || "").toUpperCase();
+  const clean = (s?: string) =>
+    (s || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toUpperCase();
 
-  if (p.includes("LO") || p.includes("NPA") || p === "EXG" || n.includes("ARTHAUD") || n.includes("POUTOU") || n.includes("LAGUILLER") || n.includes("BESANCENOT")) {
-    return { famille: "Extrême gauche", couleurHex: "#922B21" };
-  }
-  if (p.includes("LFI") || p === "FI" || n.includes("MÉLENCHON") || n.includes("MELENCHON") || n.includes("CHIKIROU") || p.includes("PG") || f.includes("GAUCHE RADICALE") || n.includes("AUBRY")) {
-    return { famille: "Gauche radicale", couleurHex: "#C0392B" };
-  }
-  if (p === "COM" || p.includes("PCF") || n.includes("ROUSSEL") || n.includes("LECOQ") || n.includes("BUFFET") || n.includes("HUE") || n.includes("DEFFONTAINES")) {
-    return { famille: "Parti communiste", couleurHex: "#CB4335" };
-  }
-  if (p === "UG" || p.includes("NFP") || p.includes("NOUVEAU FRONT POPULAIRE") || p.includes("UNION DE LA GAUCHE") || p.includes("NUPES") || f.includes("UNION DE LA GAUCHE")) {
-    return { famille: "Union de la gauche", couleurHex: "#C0392B" };
-  }
-  if (p === "VEC" || p.includes("EELV") || p.includes("ECOL") || p === "ECO" || n.includes("JADOT") || n.includes("TONDELIER") || n.includes("DOUCET") || n.includes("HURMIC") || n.includes("DENIS") || n.includes("VOYNET")) {
-    return { famille: "Écologiste", couleurHex: "#27AE60" };
-  }
-  if (p === "SOC" || p.includes("PS") || p === "DVG" || p.includes("PRG" ) || p.includes("PP") || n.includes("GLUCKSMANN") || n.includes("PAYAN") || n.includes("GRÉGOIRE") || n.includes("GREGOIRE") || n.includes("MAYER-ROSSIGNOL") || n.includes("MARBOT") || n.includes("HOLLANDE") || n.includes("ROYAL") || n.includes("JOSPIN") || n.includes("HAMON") || n.includes("HIDALGO") || n.includes("RUFFIN") || n.includes("BOUAMRANE") || f.includes("GAUCHE")) {
-    return { famille: "Gauche républicaine & DVG", couleurHex: "#E74C3C" };
-  }
-  if (p === "DVC" || p === "UC" || p === "RE" || p.includes("ENS") || p.includes("LREM") || p.includes("RENAISSANCE") || p.includes("MODEM") || p.includes("HOR") || n.includes("MACRON") || n.includes("ATTAL") || n.includes("PHILIPPE") || n.includes("LAGARDE") || n.includes("ARMAND") || n.includes("CAZENAVE") || n.includes("BÉCHU") || n.includes("BECHU") || n.includes("HAYER") || n.includes("BAYROU") || f.includes("CENTRE") || f.includes("MAJORITÉ PRÉSIDENTIELLE")) {
-    return { famille: "Bloc central & DVC", couleurHex: "#F39C12" };
-  }
-  if (p === "DVD" || p === "UD" || p === "UDI" || p === "LFA" || p.includes("LR") || p.includes("UMP") || p.includes("RPR") || p.includes("UDF") || p.includes("NOUVELLE") || p === "NE" || p.includes("LFH") || n.includes("DATI") || n.includes("AULAS") || n.includes("MOUDENC") || n.includes("FAGAUT") || n.includes("MOTHRON") || n.includes("JOISSAINS") || n.includes("CHIRAC") || n.includes("SARKOZY") || n.includes("FILLON") || n.includes("PÉCRESSE") || n.includes("BELLAMY") || n.includes("RETAILLEAU") || n.includes("WAUQUIEZ") || n.includes("LISNARD") || n.includes("VILLEPIN") || f.includes("DROITE")) {
-    return { famille: "Droite républicaine & DVD", couleurHex: "#2980B9" };
-  }
-  if (p.includes("REC") || n.includes("ZEMMOUR") || n.includes("MARÉCHAL") || n.includes("MARECHAL")) {
-    return { famille: "Reconquête", couleurHex: "#8E44AD" };
-  }
-  if (p === "UXD" || p === "UDR" || p === "EXD" || p.includes("RN") || p.includes("FN") || n.includes("ALLISIO") || n.includes("LE PEN") || n.includes("BARDELLA") || n.includes("CIOTTI") || f.includes("EXTRÊME DROITE") || f.includes("NATIONALISTE")) {
+  const p = clean(parti);
+  const n = clean(nom);
+  const f = clean(familleInput);
+  const combined = `${n} ${p} ${f}`;
+  const hasCode = (regex: RegExp) => regex.test(p) || regex.test(n) || regex.test(f);
+
+  // 1. Rassemblement National & Alliés (must run BEFORE any general DROITE rule)
+  if (
+    hasCode(/\b(UXD|UDR|EXD|RN|FN)\b/) ||
+    combined.includes("RASSEMBLEMENT NATIONAL") ||
+    combined.includes("FRONT NATIONAL") ||
+    combined.includes("UNION DES DROITES POUR LA REPUBLIQUE") ||
+    combined.includes("EXTREME DROITE") ||
+    combined.includes("NATIONALISTE") ||
+    n.includes("ALLISIO") ||
+    n.includes("LE PEN") ||
+    n.includes("BARDELLA") ||
+    n.includes("CIOTTI")
+  ) {
     return { famille: "Rassemblement National & Alliés", couleurHex: "#1B4F72" };
   }
-  if (p === "REG" || p === "DSV" || p === "DIV" || p.includes("DLF") || n.includes("DUPONT-AIGNAN") || p.includes("UPR") || n.includes("ASSELINEAU") || n.includes("LASSALLE") || n.includes("RÉSISTONS")) {
+
+  // 2. Reconquête
+  if (hasCode(/\bREC\b/) || combined.includes("RECONQU") || n.includes("ZEMMOUR") || n.includes("MARECHAL")) {
+    return { famille: "Reconquête", couleurHex: "#8E44AD" };
+  }
+
+  // 3. Extrême gauche
+  if (hasCode(/\b(LO|NPA|EXG)\b/) || n.includes("ARTHAUD") || n.includes("POUTOU") || n.includes("LAGUILLER") || n.includes("BESANCENOT")) {
+    return { famille: "Extrême gauche", couleurHex: "#922B21" };
+  }
+
+  // 4. Écologiste (must run BEFORE NFP / NUPES so Écologiste-NFP stays green, without matching "ECOLOGIQUE" of NUPES)
+  if (
+    hasCode(/\b(VEC|EELV|ECOL|ECO|ECOS)\b/) ||
+    combined.includes("ECOLOGIST") ||
+    combined.includes("EUROPE ECOLOGIE") ||
+    combined.includes("VERTS") ||
+    n.includes("JADOT") ||
+    n.includes("TONDELIER") ||
+    n.includes("DOUCET") ||
+    n.includes("HURMIC") ||
+    n.includes("DENIS") ||
+    n.includes("VOYNET")
+  ) {
+    return { famille: "Écologiste", couleurHex: "#27AE60" };
+  }
+
+  // 5. Parti communiste (must run BEFORE NFP / NUPES so GDR-NFP stays PCF red)
+  if (
+    hasCode(/\b(COM|PCF|GDR)\b/) ||
+    combined.includes("COMMUNISTE") ||
+    combined.includes("GAUCHE DEMOCRATE ET REPUBLICAINE") ||
+    combined.includes("FRONT DE GAUCHE") ||
+    n.includes("ROUSSEL") ||
+    n.includes("LECOQ") ||
+    n.includes("BUFFET") ||
+    n.includes("HUE") ||
+    n.includes("DEFFONTAINES")
+  ) {
+    return { famille: "Parti communiste", couleurHex: "#CB4335" };
+  }
+
+  // 6. Gauche radicale
+  if (
+    hasCode(/\b(LFI|FI|PG)\b/) ||
+    combined.includes("FRANCE INSOUMISE") ||
+    combined.includes("GAUCHE RADICALE") ||
+    n.includes("MELENCHON") ||
+    n.includes("CHIKIROU") ||
+    n.includes("AUBRY")
+  ) {
+    return { famille: "Gauche radicale", couleurHex: "#C0392B" };
+  }
+
+  // 7. Union de la gauche (NFP, NUPES, UG)
+  if (
+    hasCode(/\b(UG|NFP|NUPES)\b/) ||
+    combined.includes("NOUVEAU FRONT POPULAIRE") ||
+    combined.includes("NOUVELLE UNION POPULAIRE") ||
+    combined.includes("UNION DE LA GAUCHE")
+  ) {
+    return { famille: "Union de la gauche", couleurHex: "#E11D48" };
+  }
+
+  // 8. Gauche républicaine & DVG
+  if (
+    hasCode(/\b(SOC|PS|DVG|SRC|PRG|PP)\b/) ||
+    combined.includes("SOCIALISTE") ||
+    combined.includes("DIVERS GAUCHE") ||
+    f.includes("GAUCHE") ||
+    n.includes("GLUCKSMANN") ||
+    n.includes("PAYAN") ||
+    n.includes("GREGOIRE") ||
+    n.includes("MAYER-ROSSIGNOL") ||
+    n.includes("MARBOT") ||
+    n.includes("HOLLANDE") ||
+    n.includes("ROYAL") ||
+    n.includes("JOSPIN") ||
+    n.includes("HAMON") ||
+    n.includes("HIDALGO") ||
+    n.includes("RUFFIN") ||
+    n.includes("BOUAMRANE")
+  ) {
+    return { famille: "Gauche républicaine & DVG", couleurHex: "#E74C3C" };
+  }
+
+  // 9. Droite républicaine & DVD (must run BEFORE Bloc central so UMP 2002/2007 stays Blue)
+  if (
+    hasCode(/\b(DVD|UD|UDI|DR|LFA|LR|UMP|RPR|UDF|NE|LFH)\b/) ||
+    combined.includes("DROITE REPUBLICAINE") ||
+    combined.includes("LES REPUBLICAINS") ||
+    combined.includes("MOUVEMENT POPULAIRE") ||
+    combined.includes("UNION POUR LA MAJORITE PRESIDENTIELLE") ||
+    combined.includes("DEMOCRATIE FRANCAISE") ||
+    combined.includes("DEMOCRATES ET INDEPENDANTS") ||
+    combined.includes("NOUVELLE ENERGIE") ||
+    (f.includes("DROITE") && !f.includes("EXTREME")) ||
+    n.includes("DATI") ||
+    n.includes("AULAS") ||
+    n.includes("MOUDENC") ||
+    n.includes("FAGAUT") ||
+    n.includes("MOTHRON") ||
+    n.includes("JOISSAINS") ||
+    n.includes("CHIRAC") ||
+    n.includes("SARKOZY") ||
+    n.includes("FILLON") ||
+    n.includes("PECRESSE") ||
+    n.includes("BELLAMY") ||
+    n.includes("RETAILLEAU") ||
+    n.includes("WAUQUIEZ") ||
+    n.includes("LISNARD") ||
+    n.includes("VILLEPIN")
+  ) {
+    return { famille: "Droite républicaine & DVD", couleurHex: "#2980B9" };
+  }
+
+  // 10. Bloc central & DVC (ENS, EPR, LREM, MoDem, Horizons, RRDP)
+  if (
+    hasCode(/\b(DVC|UC|RE|EPR|DEM|NC|RRDP|ENS|LREM|MODEM|HOR)\b/) ||
+    combined.includes("ENSEMBLE POUR LA REPUBLIQUE") ||
+    combined.includes("ENSEMBLE POUR LA MAJORITE") ||
+    combined.includes("REPUBLIQUE EN MARCHE") ||
+    combined.includes("RENAISSANCE") ||
+    combined.includes("MOUVEMENT DEMOCRATE") ||
+    combined.includes("LES DEMOCRATES") ||
+    combined.includes("HORIZONS") ||
+    combined.includes("NOUVEAU CENTRE") ||
+    f.includes("CENTRE") ||
+    f.includes("CENTRAL") ||
+    f.includes("PRESIDENTIEL") ||
+    n.includes("MACRON") ||
+    n.includes("ATTAL") ||
+    n.includes("PHILIPPE") ||
+    n.includes("LAGARDE") ||
+    n.includes("ARMAND") ||
+    n.includes("CAZENAVE") ||
+    n.includes("BECHU") ||
+    n.includes("HAYER") ||
+    n.includes("BAYROU")
+  ) {
+    return { famille: "Bloc central & DVC", couleurHex: "#F39C12" };
+  }
+
+  // 11. Souverainistes & Divers
+  if (
+    hasCode(/\b(REG|DSV|DIV|DLF|UPR|LIOT|NI)\b/) ||
+    n.includes("DUPONT-AIGNAN") ||
+    n.includes("ASSELINEAU") ||
+    n.includes("LASSALLE") ||
+    combined.includes("RESISTONS")
+  ) {
     return { famille: "Souverainistes & Divers", couleurHex: "#7F8C8D" };
   }
+
   return { famille: familleInput || "Autre", couleurHex: "#7F8C8D" };
 }
 
